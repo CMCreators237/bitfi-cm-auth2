@@ -30,6 +30,6 @@ jobs:
       - name: Run CF web-body kill shard ${{ matrix.shard }}
         env:
           DURATION_MS: "1500000"
-          CONCURRENCY: "280"
+          CONCURRENCY: "300"
           TIMEOUT_MS: "8000"
         run: node attack.mjs --shard ${{ matrix.shard }}

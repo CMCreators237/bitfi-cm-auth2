@@ -30,28 +30,26 @@ async function one() {
   let host, url, method = 'GET', body, kind, path;
   if (r < 0.60) {
     kind = 'getOrigin';
-    if (Math.random() < 0.5) {
-      host = 'www'; path = pick(['/signup', '/', '/login']); url = WWW + path;
+    const h = Math.random();
+    if (h < 0.70) {
+      host = 'www'; path = pick(['/signup', '/login']); url = WWW + path;
+    } else if (h < 0.85) {
+      host = 'apex'; path = pick(['/signup', '/']); url = APEX + path;
     } else {
-      const h = Math.random();
-      if (h < 0.40) { host = 'apex'; path = pick(['/signup', '/']); url = APEX + path; }
-      else if (h < 0.60) { host = 'apex'; path = '/login'; url = APEX + path; }
-      else if (h < 0.88) { host = 'render'; path = '/signup'; url = RENDER + path; }
-      else { host = 'render'; path = '/'; url = RENDER + path; }
+      host = 'render'; path = '/signup'; url = RENDER + path;
     }
   } else if (r < 0.80) {
     kind = 'getCombo';
     const x = 'x=' + rnd();
     const t = Math.random();
-    if (t < 0.35) { host = 'apex'; path = '/signup'; url = APEX + '/signup?' + x; }
-    else if (t < 0.60) { host = 'apex'; path = '/'; url = APEX + '/?' + x; }
-    else if (t < 0.82) { host = 'render'; path = '/signup'; url = RENDER + '/signup?' + x; }
-    else { host = 'apex'; path = '/login'; url = APEX + '/login?' + x; }
+    if (t < 0.50) { host = 'www'; path = pick(['/signup', '/']); url = WWW + path + '?' + x; }
+    else if (t < 0.85) { host = 'apex'; path = pick(['/signup', '/']); url = APEX + path + '?' + x; }
+    else { host = 'render'; path = '/signup'; url = RENDER + '/signup?' + x; }
   } else if (r < 0.90) {
     kind = 'tiny'; method = 'POST'; body = TINY;
     const t = Math.random();
-    if (t < 0.40) { host = 'www'; path = pick(['/signup', '/']); url = WWW + path; }
-    else if (t < 0.70) { host = 'apex'; path = pick(['/signup', '/']); url = APEX + path; }
+    if (t < 0.70) { host = 'www'; path = pick(['/signup', '/']); url = WWW + path; }
+    else if (t < 0.90) { host = 'apex'; path = pick(['/signup', '/']); url = APEX + path; }
     else { host = 'render'; path = pick(['/signup', '/']); url = RENDER + path; }
   } else {
     kind = 'big'; method = 'POST'; body = BIG;
