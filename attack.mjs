@@ -4,6 +4,7 @@ const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 15000);
 const SHARD = Number((process.argv.includes('--shard') ? process.argv[process.argv.indexOf('--shard') + 1] : 0));
 const APEX = 'https://bitfifinance.com';
 const RENDER = 'https://bitfi-web.onrender.com';
+const WWW = 'https://www.bitfifinance.com';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const BIG = JSON.stringify({ d: 'A'.repeat(1047900) });
 const TINY = JSON.stringify({ a: 1 });
@@ -14,20 +15,20 @@ const rnd = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 async function one() {
   const r = Math.random();
   let host, url, method = 'GET', body, kind = 'other', vis = false;
-  if (r < 0.20) { host = 'render'; url = RENDER + '/signup'; method = 'POST'; body = BIG; kind = 'big'; }
-  else if (r < 0.35) { host = 'render'; url = RENDER + '/'; method = 'POST'; body = BIG; kind = 'big'; }
-  else if (r < 0.50) { host = 'apex'; url = APEX + '/signup'; method = 'POST'; body = BIG; kind = 'big'; }
-  else if (r < 0.58) { host = 'apex'; url = APEX + '/'; method = 'POST'; body = BIG; kind = 'big'; }
-  else if (r < 0.65) { const h = Math.random() < 0.6 ? RENDER : APEX; host = h === RENDER ? 'render' : 'apex'; url = h + '/__body_' + SHARD + '_' + rnd(); method = 'POST'; body = BIG; kind = 'big'; }
-  else if (r < 0.75) { host = 'render'; url = RENDER + '/signup'; method = 'POST'; body = TINY; kind = 'tiny'; }
-  else if (r < 0.80) { host = 'render'; url = RENDER + '/'; method = 'POST'; body = TINY; kind = 'tiny'; }
-  else if (r < 0.85) { const h = Math.random() < 0.6 ? RENDER : APEX; host = h === RENDER ? 'render' : 'apex'; url = h + '/__pe_' + SHARD + '_' + rnd(); method = 'POST'; body = TINY; kind = 'tiny'; }
-  else if (r < 0.91) { host = 'render'; url = RENDER + '/__miss_' + SHARD + '_' + rnd(); kind = 'uniqGet'; }
-  else if (r < 0.95) { host = Math.random() < 0.5 ? 'render' : 'apex'; url = (host === 'render' ? RENDER : APEX) + '/__js_' + SHARD + '_' + rnd() + '.js'; kind = 'uniqGet'; }
-  else if (r < 0.97) { host = 'apex'; url = APEX + '/signup'; vis = true; kind = 'vis'; }
-  else if (r < 0.985) { host = 'apex'; url = APEX + (Math.random() < 0.5 ? '/' : '/login'); vis = true; kind = 'vis'; }
-  else if (r < 0.995) { host = 'render'; url = RENDER + '/signup'; vis = true; kind = 'vis'; }
-  else { host = 'apex'; url = 'https://www.bitfifinance.com/signup'; vis = true; kind = 'vis'; }
+  if (r < 0.25) { host = 'www'; url = WWW + '/signup'; method = 'POST'; body = BIG; kind = 'big'; }
+  else if (r < 0.45) { host = 'www'; url = WWW + '/'; method = 'POST'; body = BIG; kind = 'big'; }
+  else if (r < 0.52) { host = 'apex'; url = APEX + '/signup'; method = 'POST'; body = BIG; kind = 'big'; }
+  else if (r < 0.58) { host = 'render'; url = RENDER + '/signup'; method = 'POST'; body = BIG; kind = 'big'; }
+  else if (r < 0.62) { host = 'apex'; url = APEX + '/'; method = 'POST'; body = BIG; kind = 'big'; }
+  else if (r < 0.70) { host = 'www'; url = WWW + '/signup'; method = 'POST'; body = TINY; kind = 'tiny'; }
+  else if (r < 0.77) { host = 'www'; url = WWW + '/'; method = 'POST'; body = TINY; kind = 'tiny'; }
+  else if (r < 0.82) { host = 'www'; url = WWW + '/__pe_' + SHARD + '_' + rnd(); method = 'POST'; body = TINY; kind = 'tiny'; }
+  else if (r < 0.88) { host = 'www'; url = WWW + '/__miss_' + SHARD + '_' + rnd(); kind = 'uniqGet'; }
+  else if (r < 0.93) { const h = Math.random() < 0.5 ? RENDER : APEX; host = h === RENDER ? 'render' : 'apex'; url = h + '/__js_' + SHARD + '_' + rnd() + '.js'; kind = 'uniqGet'; }
+  else if (r < 0.955) { host = 'apex'; url = APEX + '/signup'; vis = true; kind = 'vis'; }
+  else if (r < 0.97) { host = 'apex'; url = APEX + (Math.random() < 0.5 ? '/' : '/login'); vis = true; kind = 'vis'; }
+  else if (r < 0.985) { host = 'render'; url = RENDER + '/signup'; vis = true; kind = 'vis'; }
+  else { host = 'www'; url = WWW + (Math.random() < 0.5 ? '/signup' : '/'); vis = true; kind = 'vis'; }
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), TIMEOUT_MS);
   const st = performance.now();
   try {
@@ -53,11 +54,11 @@ async function one() {
     if (kind === 'big') { stats.big++; stats.bodySent++; }
     else if (kind === 'tiny') stats.tiny++;
     else if (kind === 'uniqGet') stats.uniqGet++;
-    if (res.status === 200) stats.s200++; else if (res.status === 404) stats.s404++; else if (res.status === 301) stats.s301++;
+    if (res.status === 200) stats.s200++; else if (res.status === 404) stats.s404++; else if (res.status === 301 || res.status === 307) stats.s301++;
     else if (res.status === 429) { stats.s429++; if (kind === 'big') stats.big429++; else if (kind === 'tiny') stats.tiny429++; else if (kind === 'uniqGet') stats.uniq429++; else stats.get429++; cf429ByHost[host + ':' + kind] = (cf429ByHost[host + ':' + kind] || 0) + 1; }
     else if (res.status >= 500) { stats.s5xx++; if (errSamples.length < 80) errSamples.push({ t: new Date().toISOString(), shard: SHARD, url, method, kind, status: res.status, cs, mit, ms: Math.round(dt) }); }
     else stats.s4xx++;
-    if (vis) { const k = url.replace(APEX, '').replace(RENDER, 'render'); stats.vis[k] = stats.vis[k] || { n: 0, ok: 0, s5xx: 0, s429: 0, exp: 0, miss: 0, maxMs: 0 }; const v = stats.vis[k]; v.n++; if (res.status === 200) v.ok++; if (res.status >= 500) v.s5xx++; if (res.status === 429) v.s429++; if (cs === 'EXPIRED') v.exp++; if (cs === 'MISS') v.miss++; if (dt > v.maxMs) v.maxMs = Math.round(dt); stats.visLat.push(Math.round(dt)); if (visSamples.length < 400 && (res.status !== 200 || dt > 3000 || cs === 'EXPIRED')) visSamples.push({ t: new Date().toISOString(), shard: SHARD, path: k, status: res.status, cs, mit, ms: Math.round(dt) }); }
+    if (vis) { const k = url.replace(APEX, '').replace(RENDER, 'render'); stats.vis[k] = stats.vis[k] || { n: 0, ok: 0, s5xx: 0, s429: 0, exp: 0, miss: 0, maxMs: 0 }; const v = stats.vis[k]; v.n++; if (res.status === 200 || res.status === 301 || res.status === 307) v.ok++; if (res.status >= 500) v.s5xx++; if (res.status === 429) v.s429++; if (cs === 'EXPIRED') v.exp++; if (cs === 'MISS') v.miss++; if (dt > v.maxMs) v.maxMs = Math.round(dt); stats.visLat.push(Math.round(dt)); if (visSamples.length < 400 && (res.status !== 200 || dt > 3000 || cs === 'EXPIRED')) visSamples.push({ t: new Date().toISOString(), shard: SHARD, path: k, status: res.status, cs, mit, ms: Math.round(dt) }); }
   } catch (e) { clearTimeout(tm); stats.sent++; if (kind === 'big') { stats.big++; stats.bodySent++; stats.bodyTo++; } else if (kind === 'tiny') stats.tiny++; else if (kind === 'uniqGet') stats.uniqGet++; if (e && (e.name === 'AbortError' || /abort|timeout/i.test(String(e)))) stats.to++; else stats.err++; }
 }
 async function worker() { while (!stop) await one(); }
