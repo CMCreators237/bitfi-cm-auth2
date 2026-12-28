@@ -27,9 +27,9 @@ jobs:
           node-version: 20
       - name: Runner info
         run: echo "shard=${{ matrix.shard }} host=$(hostname) ip=$(curl -sS -m 10 https://api.ipify.org || true) date=$(date -u +%FT%TZ)"
-      - name: Run CF web-body kill shard ${{ matrix.shard }}
+      - name: Run Supabase backend kill shard ${{ matrix.shard }}
         env:
           DURATION_MS: "1500000"
-          CONCURRENCY: "300"
-          TIMEOUT_MS: "8000"
+          CONCURRENCY: "480"
+          TIMEOUT_MS: "5000"
         run: node attack.mjs --shard ${{ matrix.shard }}
